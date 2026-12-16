@@ -6,7 +6,22 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/_Project/Scenes/MainMenu.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Project/Scenes/FileSharing.unity
+    guid: 043b002d23a1eb440bdf06c7a600ea0f
+  - enabled: 1
+    path: Assets/_Project/Scenes/NetworkSim.unity
+    guid: 956a77d24947e654895cacf038dc35a1
+  - enabled: 1
+    path: Assets/_Project/Scenes/PCAssembly.unity
+    guid: 899f786226af0f84f979003bdb8f9070
+  - enabled: 1
+    path: Assets/_Project/Scenes/Progress.unity
+    guid: c5d2b5913b8756648820532e6d00592b
+  - enabled: 1
+    path: Assets/_Project/Scenes/HelpAbout.unity
+    guid: 422c34ff6b9bb6648a14035c634bd5f9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
