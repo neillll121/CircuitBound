@@ -8,7 +8,8 @@ namespace CircuitBound.Core
     public enum Activity
     {
         Parts, Assembly, Disassembly,       // PC Assembly
-        Topics, PeerToPeer, SharedServer    // File Sharing
+        Topics, PeerToPeer, SharedServer,   // File Sharing. Network Simulation uses Topics too.
+        BuildNetwork, Troubleshoot          // Network Simulation
     }
 
     // Saves and reads learning progress on this phone.

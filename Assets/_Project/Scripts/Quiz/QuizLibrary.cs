@@ -81,12 +81,47 @@ namespace CircuitBound.Quiz
                 "A successful ping means the network connection works. Since everyone is affected, check the service on the server.")
         };
 
+        private static readonly QuizQuestion[] NetworkSim =
+        {
+            Ask("Network types", "The PCs in one computer lab are connected to each other. What type of network is this?",
+                "LAN", "WAN", "MAN", "PAN",
+                "A LAN covers a small area, such as a room or a building."),
+            Ask("Topologies", "In a star network, the cable of one PC breaks. What happens?",
+                "Only that PC loses its connection.", "The whole network stops.", "The two nearest PCs stop.", "The switch turns off.",
+                "Each PC in a star has its own cable to the switch."),
+            Ask("IPv4 classes", "To which class does the address 172.16.5.20 belong?",
+                "Class B", "Class A", "Class C", "Class D",
+                "The first number of a class B address is from 128 to 191."),
+            Ask("Private addresses", "Which of these is a private IP address?",
+                "10.5.0.8", "8.8.8.8", "172.32.0.1", "192.169.1.1",
+                "Private ranges are 10.x.x.x, 172.16 to 172.31, and 192.168.x.x."),
+            Ask("Static and dynamic addresses", "Which device should usually have a static address?",
+                "A network printer", "A visitor's phone", "A student's laptop", "A borrowed tablet",
+                "Other devices must always find the printer at the same address."),
+            Ask("DHCP", "ipconfig shows an address that starts with 169.254. What is the most likely cause?",
+                "The PC got no answer from a DHCP server.", "The DNS server is wrong.", "The PC has a public address.", "The website is offline.",
+                "Windows gives itself a 169.254 address when DHCP does not answer."),
+            Ask("DNS", "You can ping 8.8.8.8, but www.example.com does not open on any PC. What should you check first?",
+                "The DNS settings", "The network cables", "The subnet mask", "The power supply",
+                "The ping shows that the connection works. Only finding addresses by name fails."),
+            Ask("Default gateway", "A PC can ping the other PCs in its room, but nothing outside. Which setting should you check first?",
+                "The default gateway", "The computer name", "The screen resolution", "The shared folders",
+                "Data for other networks must go through the default gateway, which is the router."),
+            Ask("Subnetting", "How many usable device addresses does a /25 network have?",
+                "126", "128", "254", "62",
+                "A /25 has 128 addresses. The network address and the broadcast address cannot be used by devices."),
+            Ask("Network commands", "Which command tests if another device answers?",
+                "ping", "ipconfig", "nslookup", "ipconfig /renew",
+                "ping sends small packets to a device and waits for its replies.")
+        };
+
         public static QuizQuestion[] GetQuestions(LearningModule module)
         {
             switch (module)
             {
                 case LearningModule.PCAssembly: return PCAssembly;
                 case LearningModule.FileSharing: return FileSharing;
+                case LearningModule.NetworkSim: return NetworkSim;
                 default: return new QuizQuestion[0];
             }
         }

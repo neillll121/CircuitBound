@@ -20,6 +20,7 @@ namespace CircuitBound.UI
         [SerializeField] private TMP_Text studentText;
         [SerializeField] private ModuleCard pcAssembly;
         [SerializeField] private ModuleCard fileSharing;
+        [SerializeField] private ModuleCard networkSim;
 
         private void Start()
         {
@@ -32,6 +33,8 @@ namespace CircuitBound.UI
                 "Learn the parts", Activity.Parts, "Assembly", Activity.Assembly, "Disassembly", Activity.Disassembly);
             ShowModule(fileSharing, LearningModule.FileSharing,
                 "Learn the topics", Activity.Topics, "Peer-to-peer", Activity.PeerToPeer, "Shared server", Activity.SharedServer);
+            ShowModule(networkSim, LearningModule.NetworkSim,
+                "Learn the topics", Activity.Topics, "Build a network", Activity.BuildNetwork, "Troubleshooting", Activity.Troubleshoot);
         }
 
         // Every module has one lesson, two timed activities and a quiz.
