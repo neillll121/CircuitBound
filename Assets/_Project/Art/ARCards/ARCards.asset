@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848409ee8ba454f42a5ddff137688a27, type: 3}
+  m_Name: ARCards
+  m_EditorClassIdentifier: Unity.XR.ARSubsystems::UnityEngine.XR.ARSubsystems.XRReferenceImageLibrary
+  m_GuidLow: 5174863920117482391
+  m_GuidHigh: 9263718450261937745
+  m_DataStore:
+    m_Storage: []
+  m_Images:
+  - m_SerializedGuid:
+      m_GuidLow: 5289019089746131846
+      m_GuidHigh: 9607596139152636041
+    m_SerializedTextureGuid:
+      m_GuidLow: 15597115495716328592
+      m_GuidHigh: 6128059840318499307
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Build
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4806816138071909343
+      m_GuidHigh: 1223203121841296564
+    m_SerializedTextureGuid:
+      m_GuidLow: 7977029900042488399
+      m_GuidHigh: 10928302456678374937
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Cables
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5292595251879419855
+      m_GuidHigh: 9707997547879198395
+    m_SerializedTextureGuid:
+      m_GuidLow: 15988986444447827234
+      m_GuidHigh: 8444102632923800730
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Case
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4876113972635105461
+      m_GuidHigh: 2998147262911334314
+    m_SerializedTextureGuid:
+      m_GuidLow: 1987408703989524197
+      m_GuidHigh: 13187430509399871400
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Cooler
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5667517304423368786
+      m_GuidHigh: 2751719505147367608
+    m_SerializedTextureGuid:
+      m_GuidLow: 4491477819582913105
+      m_GuidHigh: 13390573004095633448
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Cpu
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4954621820719235469
+      m_GuidHigh: 14073743350964826273
+    m_SerializedTextureGuid:
+      m_GuidLow: 3437474367725676782
+      m_GuidHigh: 6565843440053022506
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: GraphicsCard
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4979043142805439125
+      m_GuidHigh: 2707178490320157056
+    m_SerializedTextureGuid:
+      m_GuidLow: 410987126605312366
+      m_GuidHigh: 1689497986500757515
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Hdd
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5073696738028950466
+      m_GuidHigh: 6491708313359581345
+    m_SerializedTextureGuid:
+      m_GuidLow: 12665358369722793086
+      m_GuidHigh: 2728184488841222779
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Motherboard
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5321768592893898199
+      m_GuidHigh: 2140607330068225183
+    m_SerializedTextureGuid:
+      m_GuidLow: 18344301116562549167
+      m_GuidHigh: 1940421711353802010
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Peripherals
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5128854927282130214
+      m_GuidHigh: 12578519309072868758
+    m_SerializedTextureGuid:
+      m_GuidLow: 13142828635888017792
+      m_GuidHigh: 11224073095874567801
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: PowerSupply
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5376878871916846826
+      m_GuidHigh: 17578506884123131327
+    m_SerializedTextureGuid:
+      m_GuidLow: 11638491991908757663
+      m_GuidHigh: 293722575134746219
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Ram
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4947870166817582988
+      m_GuidHigh: 15551231701278575279
+    m_SerializedTextureGuid:
+      m_GuidLow: 9963338761907053910
+      m_GuidHigh: 3057353379102217688
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Ssd
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  m_MovingImageType: 0

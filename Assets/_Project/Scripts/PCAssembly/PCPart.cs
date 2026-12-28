@@ -70,10 +70,33 @@ namespace CircuitBound.PCAssembly
             }
         }
 
+        // The box around this part in the scene. The File Sharing and Network modules use this one.
         public Bounds GetBounds()
         {
             Bounds bounds = renderers[0].bounds;
             foreach (Renderer item in renderers) bounds.Encapsulate(item.bounds);
+            return bounds;
+        }
+
+        // The box around this part, measured inside the given object. It stays correct when that
+        // object is moved, turned or resized, which happens in AR.
+        public Bounds GetBounds(Transform space)
+        {
+            Bounds bounds = new Bounds();
+            bool started = false;
+            foreach (Renderer item in renderers)
+            {
+                Matrix4x4 toSpace = space.worldToLocalMatrix * item.transform.localToWorldMatrix;
+                Bounds piece = item.localBounds;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    Vector3 side = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1);
+                    Vector3 point = toSpace.MultiplyPoint3x4(piece.center + Vector3.Scale(piece.extents, side));
+                    if (started) bounds.Encapsulate(point);
+                    else bounds = new Bounds(point, Vector3.zero);
+                    started = true;
+                }
+            }
             return bounds;
         }
 

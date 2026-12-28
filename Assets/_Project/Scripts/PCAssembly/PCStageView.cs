@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,14 +5,12 @@ using UnityEngine.EventSystems;
 namespace CircuitBound.PCAssembly
 {
     // Moves the camera around the 3D parts. Drag to rotate, pinch or scroll to zoom, tap to pick a part.
-    public class PCStageView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler, IScrollHandler, IPointerClickHandler
+    public class PCStageView : PCStage, IPointerDownHandler, IPointerUpHandler, IDragHandler, IScrollHandler, IPointerClickHandler
     {
         [SerializeField] private Camera stageCamera;
         [SerializeField] private float rotateSpeed = 0.25f;
         [SerializeField] private float defaultYaw = 14f;
         [SerializeField] private float defaultPitch = 14f;
-
-        public event Action<PCPart> PartTapped;
 
         private readonly Dictionary<int, Vector2> fingers = new Dictionary<int, Vector2>();
         private Vector3 focus;
@@ -26,7 +23,7 @@ namespace CircuitBound.PCAssembly
         private bool autoSpin;
         private bool placed;
 
-        public void LookAt(Vector3 newFocus, float newDistance, bool spin)
+        public override void LookAt(Vector3 newFocus, float newDistance, bool spin)
         {
             targetFocus = newFocus;
             targetDistance = newDistance;
@@ -89,13 +86,7 @@ namespace CircuitBound.PCAssembly
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.dragging) return;
-
-            Ray ray = stageCamera.ScreenPointToRay(eventData.position);
-            if (Physics.Raycast(ray, out RaycastHit hit))
-            {
-                PartTapped?.Invoke(hit.collider.GetComponentInParent<PCPart>());
-            }
+            if (!eventData.dragging) TapPart(stageCamera, eventData.position);
         }
 
         private void OnDisable()

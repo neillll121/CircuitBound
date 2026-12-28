@@ -26,5 +26,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/HelpAbout.unity
     guid: 422c34ff6b9bb6648a14035c634bd5f9
+  - enabled: 1
+    path: Assets/_Project/Scenes/PCAssemblyAR.unity
+    guid: cef37badc7feb980d1db965204aec9af
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 1c626fb1ea124f8408016b2707e2fca3, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: dae046e715645284fa47bd0a0e77c724, type: 2}

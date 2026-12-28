@@ -14,7 +14,7 @@ namespace CircuitBound.PCAssembly
         private enum Mode { Parts, Assemble, Disassemble }
 
         [Header("Stage")]
-        [SerializeField] private PCStageView stage;
+        [SerializeField] private PCStage stage;
         [SerializeField] private Material partMaterial;
 
         [Header("Texts")]
@@ -47,6 +47,8 @@ namespace CircuitBound.PCAssembly
         };
 
         private readonly Dictionary<PartId, PCPart> parts = new Dictionary<PartId, PCPart>();
+        private readonly HashSet<PartId> seenParts = new HashSet<PartId>();
+        private Transform pc;
         private Mode mode;
         private int index;
         private bool stepDone;
@@ -59,9 +61,13 @@ namespace CircuitBound.PCAssembly
         // Taking the PC apart uses the same steps in reverse.
         private int StepIndex => mode == Mode.Disassemble ? Steps.Length - 1 - index : index;
 
+        // True while the student is assembling or taking apart the PC.
+        public bool IsBuilding => mode != Mode.Parts;
+
         private void Start()
         {
             BuildParts();
+            stage.Attach(pc);
             stage.PartTapped += ShowPartName;
             ShowParts();
         }
@@ -85,6 +91,16 @@ namespace CircuitBound.PCAssembly
         public void ShowParts()
         {
             Open(Mode.Parts);
+        }
+
+        // Opens the lesson of one part. AR uses this when a card is scanned.
+        public void ShowPart(PartId id)
+        {
+            int lesson = System.Array.IndexOf(Lessons, id);
+            if (lesson < 0) return;
+            Open(Mode.Parts);
+            index = lesson;
+            Refresh();
         }
 
         public void ShowAssemble()
@@ -192,7 +208,7 @@ namespace CircuitBound.PCAssembly
             }
 
             PCPart part = parts[current];
-            Bounds bounds = part.GetBounds();
+            Bounds bounds = part.GetBounds(pc);
             stage.LookAt(bounds.center, bounds.extents.magnitude * 3.4f, true);
 
             stepText.text = "Part " + (index + 1) + " of " + Lessons.Length;
@@ -200,7 +216,9 @@ namespace CircuitBound.PCAssembly
             bodyText.text = part.Info.Description;
             actionText.text = index == Lessons.Length - 1 ? "Start assembling" : "Next part";
 
-            if (index == Lessons.Length - 1) ProgressStore.MarkDone(LearningModule.PCAssembly, Activity.Parts);
+            // AR cards can be scanned in any order, so count the parts that were opened.
+            seenParts.Add(current);
+            if (seenParts.Count == Lessons.Length) ProgressStore.MarkDone(LearningModule.PCAssembly, Activity.Parts);
         }
 
         private void RefreshStep()
@@ -288,11 +306,11 @@ namespace CircuitBound.PCAssembly
 
         private void BuildParts()
         {
-            Transform root = new GameObject("PC").transform;
+            pc = new GameObject("PC").transform;
             foreach (PartInfo info in PCPartLibrary.Parts)
             {
                 PCPart part = new GameObject().AddComponent<PCPart>();
-                part.transform.SetParent(root, false);
+                part.transform.SetParent(pc, false);
                 part.Build(info, partMaterial);
                 parts.Add(info.Id, part);
             }
