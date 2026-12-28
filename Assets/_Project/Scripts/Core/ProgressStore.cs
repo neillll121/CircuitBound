@@ -5,7 +5,11 @@ namespace CircuitBound.Core
 {
     public enum LearningModule { PCAssembly, FileSharing, NetworkSim }
 
-    public enum Activity { Parts, Assembly, Disassembly }
+    public enum Activity
+    {
+        Parts, Assembly, Disassembly,       // PC Assembly
+        Topics, PeerToPeer, SharedServer    // File Sharing
+    }
 
     // Saves and reads learning progress on this phone.
     // Every key includes the student ID, so students who share a phone keep separate progress.

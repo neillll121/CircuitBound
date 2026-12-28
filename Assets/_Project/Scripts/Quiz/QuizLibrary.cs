@@ -47,11 +47,46 @@ namespace CircuitBound.Quiz
                 "Anything attached to the board or blocking it must come off first, or the board and cables can be damaged.")
         };
 
+        private static readonly QuizQuestion[] FileSharing =
+        {
+            Ask("Peer-to-peer", "What describes a peer-to-peer network?",
+                "Each computer can share its own files with the others.", "One server controls all the files and users.", "It works only with an internet connection.", "Only one computer is allowed to open files.",
+                "In a peer-to-peer network, all computers are equal and there is no central server."),
+            Ask("Peer-to-peer", "Your groupmate's shared folder worked yesterday, but today their PC is turned off. What happens?",
+                "The folder cannot be opened until that PC is on.", "The switch keeps a copy that you can open.", "The folder moves to your PC.", "You can open the folder but not save in it.",
+                "In a peer-to-peer network, the files stay on the owner's PC, so that PC must be on."),
+            Ask("Server", "Why would a school with many students use a file server?",
+                "Files, users, and permissions are managed in one place.", "Students no longer need user accounts.", "A server never needs a backup.", "The PCs no longer need network cables or Wi-Fi.",
+                "One place to manage is easier than setting permissions on every PC. A server still needs accounts and backups."),
+            Ask("Shared folders", "The PC named LAB-PC1 shares a folder named Notes. Which address opens it?",
+                @"\\LAB-PC1\Notes", @"\\Notes\LAB-PC1", @"C:\LAB-PC1\Notes", "www.LAB-PC1.com/Notes",
+                "A UNC path starts with two backslashes, then the computer name, then the shared folder name."),
+            Ask("Access levels", "Students must open the lesson files but must not edit or delete them. Which access level should they get?",
+                "Read", "Change", "Full Control", "No access",
+                "Read lets users open and copy files, but not edit or delete them."),
+            Ask("Access levels", "What can a user with Full Control do that a user with Change cannot?",
+                "Edit the permissions", "Open the files", "Add new files", "Delete files",
+                "Change already covers opening, adding, editing, and deleting files. Full Control adds the permissions."),
+            Ask("Users and groups", "Ten new students need the same access as the rest of the class. What is the best way to do it?",
+                "Add their accounts to the Students group.", "Give them the administrator password.", "Give Full Control to Everyone.", "Let them share one account.",
+                "The group already has the right permissions, so the new members get the same access."),
+            Ask("Permissions", "A folder has Change in its share permissions and Read in its NTFS permissions. What can a user do over the network?",
+                "Only read the files", "Edit the files", "Edit the permissions", "Nothing at all",
+                "Windows checks both sets over the network, and the stricter one applies."),
+            Ask("Network policies", "Which policy stops a person from guessing a password again and again?",
+                "Account lockout", "Password expiry", "File and printer sharing", "Network discovery",
+                "Account lockout blocks the account after a set number of wrong passwords."),
+            Ask("Troubleshooting", "Everyone can ping the server, but nobody can open its shared folders. What should you check first?",
+                "The file sharing service on the server", "The cable of one student PC", "The monitor of the server", "The internet connection",
+                "A successful ping means the network connection works. Since everyone is affected, check the service on the server.")
+        };
+
         public static QuizQuestion[] GetQuestions(LearningModule module)
         {
             switch (module)
             {
                 case LearningModule.PCAssembly: return PCAssembly;
+                case LearningModule.FileSharing: return FileSharing;
                 default: return new QuizQuestion[0];
             }
         }
