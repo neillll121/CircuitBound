@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using CircuitBound.Core;
+using CircuitBound.Quiz;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +31,9 @@ namespace CircuitBound.PCAssembly
         [SerializeField] private Image assembleTab;
         [SerializeField] private Image disassembleTab;
 
+        [Header("Quiz")]
+        [SerializeField] private QuizManager quiz;
+
         [Header("Look")]
         [SerializeField] private Color activeTabColor = new Color(0.165f, 0.365f, 0.69f);
         [SerializeField] private Color idleTabColor = new Color(0.13f, 0.2f, 0.34f);
@@ -47,6 +52,7 @@ namespace CircuitBound.PCAssembly
         private bool stepDone;
         private bool finished;
         private Coroutine moving;
+        private float startTime;
 
         private AssemblyStep[] Steps => PCPartLibrary.Steps;
 
@@ -91,6 +97,11 @@ namespace CircuitBound.PCAssembly
             Open(Mode.Disassemble);
         }
 
+        public void ShowQuiz()
+        {
+            quiz.Open();
+        }
+
         public void OnPrevious()
         {
             if (moving != null) return;
@@ -116,7 +127,8 @@ namespace CircuitBound.PCAssembly
             }
             else if (finished)
             {
-                Open(mode == Mode.Assemble ? Mode.Disassemble : Mode.Assemble);
+                if (mode == Mode.Assemble) ShowDisassemble();
+                else ShowQuiz();
                 return;
             }
             else if (Steps[StepIndex].Parts.Length > 0 && !stepDone)
@@ -127,6 +139,8 @@ namespace CircuitBound.PCAssembly
             else if (index == Steps.Length - 1)
             {
                 finished = true;
+                Activity activity = mode == Mode.Assemble ? Activity.Assembly : Activity.Disassembly;
+                ProgressStore.SaveTime(LearningModule.PCAssembly, activity, Time.time - startTime);
             }
             else
             {
@@ -149,6 +163,7 @@ namespace CircuitBound.PCAssembly
             index = 0;
             stepDone = false;
             finished = false;
+            startTime = Time.time;
             Refresh();
         }
 
@@ -184,6 +199,8 @@ namespace CircuitBound.PCAssembly
             headingText.text = part.Info.Name;
             bodyText.text = part.Info.Description;
             actionText.text = index == Lessons.Length - 1 ? "Start assembling" : "Next part";
+
+            if (index == Lessons.Length - 1) ProgressStore.MarkDone(LearningModule.PCAssembly, Activity.Parts);
         }
 
         private void RefreshStep()
@@ -201,9 +218,9 @@ namespace CircuitBound.PCAssembly
                 stepText.text = "Finished";
                 headingText.text = removing ? "PC taken apart" : "PC complete";
                 bodyText.text = removing
-                    ? "You removed every part in a safe order. Try building the PC again."
+                    ? "You removed every part in a safe order. Next, test yourself with the quiz."
                     : "You built the PC in the correct order. Next, practice taking it apart safely.";
-                actionText.text = removing ? "Assemble again" : "Start disassembly";
+                actionText.text = removing ? "Take the quiz" : "Start disassembly";
                 return;
             }
 
