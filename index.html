@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CircuitBound app</title>
+<meta name="claude:search" content="Website for CircuitBound, an Android learning app for IT students with PC assembly, file sharing and network simulation lessons in 3D and AR. Has an interactive 3D computer to assemble, module details, printable AR cards, app download and install steps. Blue, white and orange.">
+<meta name="description" content="CircuitBound is an Android app for IT students. Practice PC assembly, file sharing and networking in 3D or AR, then take a quiz.">
+<meta name="theme-color" content="#2a5db0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CircuitBound">
+<meta property="og:description" content="Practice PC assembly, file sharing and networking on your Android phone, in 3D or AR.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a5db0'/%3E%3Cpath d='M20 18h24v28H20z' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M26 10v8M32 10v8M38 10v8M26 46v8M32 46v8M38 46v8' stroke='%23f39a3d' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="logo" href="#main">CircuitBound</a>
+  <nav aria-label="Main"><a href="#modules">Modules</a><a href="#ar">AR cards</a><a href="#install">Install</a><a href="#progress">Status</a><a href="#team">Team</a></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Build a PC and wire a network on your phone</h1>
+      <p>CircuitBound is an Android app for IT students. Practice PC assembly, file sharing and networking as often as you like, with no risk to real hardware.</p>
+      <div class="btns"><a class="btn go" data-apk href="#install">Download for Android</a><a class="btn line" href="#modules">See the modules</a></div>
+      <p class="small" data-apk-note></p>
+    </div>
+    <div class="stage">
+      <div id="view" role="img" aria-label="3D model of an open computer case. Use the buttons below to install its parts."><img src="img/pc-fallback.jpg" alt=""></div>
+      <div class="panel">
+        <div aria-live="polite"><span id="count">Step 7 of 8</span><h2 id="stepName">Install the graphics card</h2><p id="stepText">Line it up with the long slot and press until it clicks.</p></div>
+        <div class="controls"><button id="prev" type="button">Previous</button><button id="next" type="button" class="main">Install</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modules" class="wrap">
+  <h2 class="big">Three modules, each with a quiz</h2>
+  <p class="lead">Read the topics, do the guided steps, then answer 10 questions. A wrong answer shows you why, so you can try again.</p>
+
+  <article>
+    <img src="img/pc.png" width="298" height="534" alt="PC Assembly screen showing a 3D system unit case, with Parts, Assemble, Disassemble and Quiz tabs">
+    <div>
+      <h3>PC Assembly and Disassembly</h3>
+      <p>Learn what each part does, then build a working PC in the right order. Turn the model around, zoom in, and tap a part to see its name.</p>
+      <dl><div><dt>11</dt><dd>parts to learn</dd></div><div><dt>14</dt><dd>steps to assemble</dd></div><div><dt>14</dt><dd>steps to take apart</dd></div><div><dt>10</dt><dd>quiz questions</dd></div></dl>
+      <p class="covers">CPU and cooler, RAM, motherboard, power supply, SSD and hard disk, graphics card, cables, peripherals, and the first power-on test.</p>
+    </div>
+  </article>
+
+  <article>
+    <img src="img/fs.png" width="298" height="534" alt="File Sharing screen showing a 3D desktop computer, with Learn, Peer-to-peer, Server and Quiz tabs">
+    <div>
+      <h3>File Sharing</h3>
+      <p>Share a folder between two PCs, then set up a class server. Choose who can read or change files, and watch what happens when someone has the wrong access.</p>
+      <dl><div><dt>13</dt><dd>topics</dd></div><div><dt>10</dt><dd>peer-to-peer steps</dd></div><div><dt>12</dt><dd>server steps</dd></div><div><dt>10</dt><dd>quiz questions</dd></div></dl>
+      <p class="covers">Users and groups, access levels, shared folders, network policies, and fixing permission problems.</p>
+    </div>
+  </article>
+
+  <article>
+    <img src="img/net.png" width="298" height="534" alt="Network Simulation screen showing a router, a switch and three PCs, with Learn, Build, Troubleshoot and Quiz tabs">
+    <div>
+      <h3>Network Simulation</h3>
+      <p>Connect PCs, a switch and a router, give them addresses, and test the result in a simulated Command Prompt. Then repair a network from six problem reports.</p>
+      <dl><div><dt>18</dt><dd>topics</dd></div><div><dt>13</dt><dd>steps to build</dd></div><div><dt>10</dt><dd>steps to troubleshoot</dd></div><div><dt>10</dt><dd>quiz questions</dd></div></dl>
+      <p class="covers">Bus, star, ring and mesh topologies, IPv4 and IPv6, subnetting, DHCP, DNS, and the ping, ipconfig and tracert commands.</p>
+    </div>
+  </article>
+</section>
+
+<section id="ar" class="blue">
+  <div class="wrap two">
+    <div>
+      <h2 class="big">Scan a card to see the lesson in AR</h2>
+      <p>Tap AR in any module and point the camera at a printed card. The 3D model stands on the card, and you can turn it, resize it and follow the same steps.</p>
+      <ul class="cards"><li><b>12</b> PC Assembly cards, blue</li><li><b>11</b> File Sharing cards, green</li><li><b>12</b> Network Simulation cards, purple</li></ul>
+      <div class="btns"><a class="btn white" href="CircuitBound-AR-cards.pdf" data-pdf>Get the 35 cards (PDF, 2.8 MB)</a></div>
+      <p class="small">Print at 100% on plain paper, or show a card on another screen. AR is new and we are still testing it on phones. It needs a phone that supports Google Play Services for AR. Every lesson also works in 3D without it.</p>
+    </div>
+    <figure>
+      <div class="shots"><img src="img/pcar.png" width="298" height="534" alt="PC case model standing on its AR card"><img src="img/fsar.png" width="298" height="534" alt="Computer model standing on its AR card"><img src="img/netar.png" width="298" height="534" alt="Network model standing on its AR card"></div>
+      <figcaption>AR lessons in the Unity Editor, using a virtual card in place of a phone camera.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="install" class="wrap">
+  <div class="two">
+    <div>
+      <h2 class="big">Install the app</h2>
+      <ol class="steps">
+        <li><b>Download the APK.</b> Open this page on your Android phone and tap the download button.</li>
+        <li><b>Open the file.</b> If Android asks, allow your browser to install unknown apps. This is normal for an app that is not from the Play Store.</li>
+        <li><b>Log in.</b> Enter your name and student ID. You don’t need to register or go online.</li>
+        <li><b>Choose a module.</b> To use AR, allow the camera when the app asks.</li>
+      </ol>
+    </div>
+    <div class="get">
+      <h3>CircuitBound for Android</h3>
+      <table>
+        <tr><th scope="row">Version</th><td id="ver"></td></tr>
+        <tr><th scope="row">File size</th><td id="size"></td></tr>
+        <tr><th scope="row">Android</th><td>8.0 or newer</td></tr>
+        <tr><th scope="row">For AR</th><td>A phone on <a href="https://developers.google.com/ar/devices">Google’s ARCore list</a></td></tr>
+      </table>
+      <a class="btn go" id="dl" data-apk href="#install">Download for Android</a>
+      <p class="small" data-apk-note></p>
+    </div>
+  </div>
+</section>
+
+<section id="progress" class="tint">
+  <div class="wrap two">
+    <figure><img class="prog" src="img/progress.png" width="283" height="364" alt="My Progress screen listing each module with a percentage, finished activities, best times and quiz score"></figure>
+    <div>
+      <h2 class="big">Your progress stays with you</h2>
+      <p>My Progress shows what you finished in each module, your best times and your best quiz score. It is saved on your phone under your student ID, so several students can share one phone.</p>
+      <p>CircuitBound does not send your name, student ID or scores anywhere. If you remove the app, your progress is removed too.</p>
+      <h3>Where the project is now</h3>
+      <ul class="road">
+        <li class="done"><b>Built</b> All three modules in 3D, quizzes and saved progress</li>
+        <li class="now"><b>Testing</b> AR in all three modules, on real phones</li>
+        <li><b>Planned</b> Trials with students and instructors</li>
+        <li><b>Planned</b> Online accounts from a class list, so instructors can see student progress</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="wrap">
+  <h2 class="big">Team Bootloader</h2>
+  <p class="lead">Computer servicing and networking are learned by doing, but labs have limited equipment and beginners can damage real parts. We are building CircuitBound as our capstone project so students can practice first.</p>
+  <ul class="people"><li>Neil Christian A. Bautista<span>Developer</span></li><li>Rolland Patrick C. Estavillo<span>Developer</span></li><li>Eisen Shameere A. Petonio<span>Developer</span></li></ul>
+  <dl class="info"><div><dt>Adviser</dt><dd>Alvin E. Camacho</dd></div><div><dt>Program</dt><dd>BSIT-MWA, 3rd year, INF 244</dd></div><div><dt>School</dt><dd>NU Dasmariñas</dd></div><div><dt>Client</dt><dd>University of Perpetual Help – GMA</dd></div></dl>
+</section>
+</main>
+
+<footer><div class="wrap"><p><b>CircuitBound:</b> An Augmented Reality Learning System for PC Assembly, File Sharing, and Network Simulation</p><p>A capstone project by Team Bootloader, NU Dasmariñas, 2026. Built with Unity, AR Foundation and Google ARCore.</p></div></footer>
+
+<script src="config.js"></script>
+<script src="three.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
