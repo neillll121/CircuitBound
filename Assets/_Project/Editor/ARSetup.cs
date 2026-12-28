@@ -20,9 +20,14 @@ namespace CircuitBound.EditorTools
     public static class ARSetup
     {
         private const string CardFolder = "Assets/_Project/Art/ARCards";
-        private const string LibraryPath = CardFolder + "/ARCards.asset";
-        private const string ScenePath = "Assets/_Project/Scenes/PCAssemblyAR.unity";
+        private const string LibraryName = "/ARCards.asset";
+        private const string SceneFolder = "Assets/_Project/Scenes/";
         private const string RendererPath = "Assets/Settings/Mobile_Renderer.asset";
+
+        // PC Assembly, File Sharing and Network Simulation each have their own cards.
+        private static readonly string[] CardFolders = { CardFolder, CardFolder + "/FileSharing", CardFolder + "/NetworkSim" };
+        private static readonly string[] SceneNames = { "PCAssemblyAR", "FileSharingAR", "NetworkSimAR" };
+
         private const string LoaderName = "UnityEngine.XR.ARCore.ARCoreLoader";
 
         [MenuItem("CircuitBound/Set Up AR")]
@@ -40,8 +45,8 @@ namespace CircuitBound.EditorTools
                 MakeARCoreOptional();
                 UseOpenGLFirst();
                 AddCameraBackground();
-                int cards = FillCardLibrary();
-                AddScene();
+                int cards = CardFolders.Sum(FillCardLibrary);
+                foreach (string scene in SceneNames) AddScene(SceneFolder + scene + ".unity");
                 AssetDatabase.SaveAssets();
                 EditorUtility.DisplayDialog("Set Up AR", "AR is ready. " + cards + " AR cards were added.", "OK");
             }
@@ -138,12 +143,12 @@ namespace CircuitBound.EditorTools
         }
 
         // Tells ARCore which pictures to look for. Each card is named after its picture file.
-        private static int FillCardLibrary()
+        private static int FillCardLibrary(string folder)
         {
-            XRReferenceImageLibrary library = AssetDatabase.LoadAssetAtPath<XRReferenceImageLibrary>(LibraryPath);
-            if (library == null) throw new FileNotFoundException("Missing " + LibraryPath);
+            XRReferenceImageLibrary library = AssetDatabase.LoadAssetAtPath<XRReferenceImageLibrary>(folder + LibraryName);
+            if (library == null) throw new FileNotFoundException("Missing " + folder + LibraryName);
 
-            string[] cards = Directory.GetFiles(CardFolder, "*.png").Select(path => path.Replace('\\', '/')).OrderBy(path => path).ToArray();
+            string[] cards = Directory.GetFiles(folder, "*.png").Select(path => path.Replace('\\', '/')).OrderBy(path => path).ToArray();
             while (library.count > 0) library.RemoveAt(library.count - 1);
             foreach (string path in cards)
             {
@@ -158,11 +163,11 @@ namespace CircuitBound.EditorTools
             return cards.Length;
         }
 
-        private static void AddScene()
+        private static void AddScene(string path)
         {
             List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
-            if (scenes.Any(scene => scene.path == ScenePath)) return;
-            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            if (scenes.Any(scene => scene.path == path)) return;
+            scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

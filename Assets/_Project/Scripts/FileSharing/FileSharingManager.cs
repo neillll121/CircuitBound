@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using CircuitBound.Core;
 using CircuitBound.PCAssembly;
 using CircuitBound.Quiz;
@@ -10,10 +11,10 @@ using UnityEngine.UI;
 namespace CircuitBound.FileSharing
 {
     // Runs the File Sharing screen: learn the topics, share a folder between two PCs, then set up a class server.
-    public class FileSharingManager : MonoBehaviour
+    public class FileSharingManager : CardLesson
     {
         [Header("Stage")]
-        [SerializeField] private PCStageView stage;
+        [SerializeField] private PCStage stage;
         [SerializeField] private Camera stageCamera;
         [SerializeField] private Material partMaterial;
 
@@ -45,6 +46,7 @@ namespace CircuitBound.FileSharing
         [SerializeField] private float dropSeconds = 0.8f;
         [SerializeField] private float packetSpeed = 3f;
         [SerializeField] private float labelFontSize = 28f;
+        [SerializeField] private Color labelBackColor = Color.clear;    // AR uses a dark one.
 
         // Space kept free under the body text, for the buttons.
         private const float BodyBottom = 185f;
@@ -52,9 +54,11 @@ namespace CircuitBound.FileSharing
 
         private readonly Dictionary<NetPartId, PCPart> parts = new Dictionary<NetPartId, PCPart>();
         private readonly Dictionary<NetPartId, NetPartInfo> infos = new Dictionary<NetPartId, NetPartInfo>();
-        private readonly Dictionary<NetPartId, TMP_Text> labels = new Dictionary<NetPartId, TMP_Text>();
+        private readonly Dictionary<NetPartId, StageLabel> labels = new Dictionary<NetPartId, StageLabel>();
 
         private NetActivity activity;       // Empty while the Learn tab is open.
+        private readonly HashSet<int> seenTopics = new HashSet<int>();
+        private Transform root;
         private int index;
         private bool stepDone;
         private bool finished;
@@ -67,6 +71,7 @@ namespace CircuitBound.FileSharing
         private void Start()
         {
             BuildParts();
+            stage.Attach(root);
             stage.PartTapped += ShowPartName;
             ShowLearn();
         }
@@ -79,17 +84,43 @@ namespace CircuitBound.FileSharing
         private void LateUpdate()
         {
             // The labels follow their 3D parts on the screen.
-            foreach (KeyValuePair<NetPartId, TMP_Text> item in labels)
+            foreach (KeyValuePair<NetPartId, StageLabel> item in labels)
             {
-                if (!item.Value.gameObject.activeSelf) continue;
+                if (!item.Value.IsShown) continue;
 
-                Bounds bounds = parts[item.Key].GetBounds();
+                Bounds bounds = parts[item.Key].GetBounds(root);
                 Vector3 point = infos[item.Key].LabelBelow
                     ? new Vector3(bounds.center.x, bounds.min.y - 0.25f, bounds.min.z)
                     : new Vector3(bounds.center.x, bounds.max.y + 0.25f, bounds.center.z);
-                Vector3 screenPoint = stageCamera.WorldToScreenPoint(point);
-                item.Value.transform.position = new Vector3(screenPoint.x, screenPoint.y, 0f);
+                item.Value.Follow(root.TransformPoint(point), stageCamera, stage, root.gameObject.activeInHierarchy);
             }
+        }
+
+        // ---------- AR cards ----------
+
+        public override string[] Cards => FileSharingLibrary.Topics.Select(topic => topic.Card).Where(card => card != "")
+            .Append(FileSharingLibrary.PeerToPeer.Card).Append(FileSharingLibrary.SharedServer.Card).ToArray();
+
+        public override string ActivityCard => activity == null ? "" : activity.Card;
+
+        public override void OpenCard(string card)
+        {
+            if (card == FileSharingLibrary.PeerToPeer.Card)
+            {
+                ShowPeerToPeer();
+                return;
+            }
+            if (card == FileSharingLibrary.SharedServer.Card)
+            {
+                ShowServer();
+                return;
+            }
+
+            int topic = System.Array.FindIndex(FileSharingLibrary.Topics, item => item.Card == card);
+            if (topic < 0) return;
+            ShowLearn();
+            index = topic;
+            Refresh();
         }
 
         // ---------- Called by the buttons ----------
@@ -218,8 +249,8 @@ namespace CircuitBound.FileSharing
             NetTopic topic = FileSharingLibrary.Topics[index];
             foreach (NetPartId id in topic.Shown) Place(id);
 
-            Bounds bounds = parts[topic.Shown[0]].GetBounds();
-            foreach (NetPartId id in topic.Shown) bounds.Encapsulate(parts[id].GetBounds());
+            Bounds bounds = parts[topic.Shown[0]].GetBounds(root);
+            foreach (NetPartId id in topic.Shown) bounds.Encapsulate(parts[id].GetBounds(root));
             // Single models spin slowly. Bigger scenes stay still so their labels are easy to read.
             bool single = topic.Shown.Length == 1;
             stage.LookAt(bounds.center, Mathf.Max(3.5f, bounds.extents.magnitude * (single ? 3.2f : 2.8f)), single);
@@ -230,7 +261,9 @@ namespace CircuitBound.FileSharing
             bodyText.text = topic.Text;
             actionText.text = last ? "Start the activity" : "Next topic";
 
-            if (last) ProgressStore.MarkDone(LearningModule.FileSharing, Activity.Topics);
+            // AR cards can be scanned in any order, so count the topics that were opened.
+            seenTopics.Add(index);
+            if (seenTopics.Count == FileSharingLibrary.Topics.Length) ProgressStore.MarkDone(LearningModule.FileSharing, Activity.Topics);
         }
 
         private void RefreshStep()
@@ -354,7 +387,7 @@ namespace CircuitBound.FileSharing
         private void SetVisible(NetPartId id, bool visible)
         {
             parts[id].SetVisible(visible);
-            if (labels.TryGetValue(id, out TMP_Text label)) label.gameObject.SetActive(visible);
+            if (labels.TryGetValue(id, out StageLabel label)) label.Show(visible);
         }
 
         private void ShowPartName(PCPart part)
@@ -364,7 +397,7 @@ namespace CircuitBound.FileSharing
 
         private void BuildParts()
         {
-            Transform root = new GameObject("Network").transform;
+            root = new GameObject("Network").transform;
             foreach (NetPartInfo info in FileSharingLibrary.Parts)
             {
                 PCPart part = new GameObject().AddComponent<PCPart>();
@@ -377,14 +410,10 @@ namespace CircuitBound.FileSharing
         }
 
         // Copies the part label, so the name tags use the same font.
-        private TMP_Text CreateLabel(string text)
+        private StageLabel CreateLabel(string text)
         {
-            TMP_Text label = Instantiate(partLabel, partLabel.transform.parent);
-            label.name = "Label " + text;
-            label.text = text;
-            label.fontSize = labelFontSize;
-            label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            label.rectTransform.sizeDelta = new Vector2(300f, 40f);
+            StageLabel label = StageLabel.Create(partLabel, labelFontSize, labelBackColor, new Vector2(0.5f, 0.5f));
+            label.SetText(text);
             return label;
         }
     }

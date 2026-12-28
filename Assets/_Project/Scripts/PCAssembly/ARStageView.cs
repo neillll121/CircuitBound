@@ -6,6 +6,7 @@ namespace CircuitBound.PCAssembly
 {
     // Shows the 3D parts on a scanned AR card.
     // Drag to rotate, pinch to resize, drag with two fingers to move, tap to pick a part.
+    [DefaultExecutionOrder(-10)] // Moves the parts before the name tags follow them.
     public class ARStageView : PCStage, IPointerDownHandler, IPointerUpHandler, IDragHandler, IPointerClickHandler
     {
         [SerializeField] private Camera arCamera;

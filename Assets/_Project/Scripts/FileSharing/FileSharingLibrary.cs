@@ -31,6 +31,7 @@ namespace CircuitBound.FileSharing
     {
         public string Title;
         public string Text;
+        public string Card;             // The AR card that opens this page. Empty when it has none.
         public NetPartId[] Shown;
     }
 
@@ -55,6 +56,7 @@ namespace CircuitBound.FileSharing
     public class NetActivity
     {
         public Activity Id;
+        public string Card;             // The AR card that opens this activity.
         public NetPartId[] Devices;
         public NetStep[] Steps;
         public Vector3 Focus;
@@ -83,43 +85,43 @@ namespace CircuitBound.FileSharing
 
         public static readonly NetTopic[] Topics =
         {
-            Topic("Computer",
+            Topic("Computer", "Computer",
                 "A computer on a network can share its own files and open files that others share. Each one needs its own computer name and IP address so the other devices can find it.",
                 NetPartId.AnaPc),
-            Topic("Network cable",
+            Topic("Network cable", "NetworkCable",
                 "An Ethernet cable carries data between devices. Each end has an RJ45 plug that clicks into a network port. When a shared folder cannot be opened, a loose cable is one of the first things to check.",
                 NetPartId.CableModel),
-            Topic("Switch",
+            Topic("Switch", "Switch",
                 "A switch connects the devices in one local network. It learns which device is on each port, then sends data only to the port that needs it.",
                 NetPartId.PeerSwitch),
-            Topic("Router",
+            Topic("Router", "Router",
                 "A router connects different networks, such as a school network and the internet. Computers in the same local network can share files through a switch, even without internet.",
                 NetPartId.Router),
-            Topic("Shared folder",
+            Topic("Shared folder", "SharedFolder",
                 @"A shared folder can be opened by other users over the network. Its address is called a UNC path and is written as \\COMPUTER\Folder, for example \\ANAPC\GroupProject. Everything inside the folder is shared too, so never share a whole drive.",
                 NetPartId.GroupFolder, NetPartId.GroupShare),
-            Topic("Peer-to-peer network",
+            Topic("Peer-to-peer network", "",
                 "All computers are equal. Each one can share its own folders and open the folders of others. It is cheap and easy for a few computers. The weak points: every owner manages access on their own PC, and a shared folder is not available when its PC is off.",
                 NetPartId.AnaPc, NetPartId.BenPc, NetPartId.PeerSwitch, NetPartId.PeerCables),
-            Topic("File server",
+            Topic("File server", "FileServer",
                 "A server is a computer that provides something to other computers. A file server stores shared files for many users. It usually stays on all day, so the files are available even when the other PCs are off.",
                 NetPartId.Server),
-            Topic("Server-based network",
+            Topic("Server-based network", "",
                 "The shared files, users, and permissions are managed in one place, the server. This is easier to control and back up when there are many users. It costs more, and if the server stops, nobody can open its files.",
                 NetPartId.InstructorPc, NetPartId.StudentPc, NetPartId.GuestPc, NetPartId.ClassSwitch, NetPartId.Server, NetPartId.ClassCables),
-            Topic("Users and groups",
+            Topic("Users and groups", "Users",
                 "A user account tells the computer who you are, using a username and password. A group holds users who need the same access. Give permissions to the group, not to each person. A new student who joins the Students group gets the right access at once.",
                 NetPartId.InstructorUser, NetPartId.StudentUser, NetPartId.GuestUser),
-            Topic("User access levels",
+            Topic("User access levels", "AccessLevels",
                 "<b>Read:</b> open and copy files.\n<b>Change:</b> Read, plus add, edit, and delete files.\n<b>Full Control:</b> Change, plus edit the permissions.\nGive people only the level they need. This rule is called least privilege.",
                 NetPartId.ReadFolder, NetPartId.ChangeFolder, NetPartId.FullFolder),
-            Topic("Two sets of permissions",
+            Topic("Two sets of permissions", "",
                 "Over the network, Windows checks the share permissions and the folder's own NTFS permissions. The stricter result applies. If the share allows Change but NTFS allows only Read, the user can only read. A person using that PC directly is checked by NTFS only.",
                 NetPartId.GroupFolder, NetPartId.GroupShare),
-            Topic("Network policies",
+            Topic("Network policies", "Policies",
                 "Policies are rules that an administrator sets for the users or computers. Examples are the shortest password allowed, locking an account after several wrong passwords, and who may log on to the server.",
                 NetPartId.PolicyList),
-            Topic("Network services",
+            Topic("Network services", "",
                 "A service is a program that runs in the background and answers requests from other computers. Windows shares files through a service named Server, using a protocol called SMB. Other examples are DHCP, which gives out IP addresses, and DNS, which matches names to IP addresses.",
                 NetPartId.Server)
         };
@@ -128,7 +130,7 @@ namespace CircuitBound.FileSharing
 
         public static readonly NetActivity PeerToPeer = new NetActivity
         {
-            Id = Activity.PeerToPeer,
+            Id = Activity.PeerToPeer, Card = "PeerToPeer",
             Devices = new[] { NetPartId.AnaPc, NetPartId.BenPc, NetPartId.PeerSwitch },
             Focus = new Vector3(0f, 0.95f, 0f), Distance = 11.5f,
             FinishedTitle = "Peer-to-peer sharing works",
@@ -223,7 +225,7 @@ namespace CircuitBound.FileSharing
 
         public static readonly NetActivity SharedServer = new NetActivity
         {
-            Id = Activity.SharedServer,
+            Id = Activity.SharedServer, Card = "ClassServer",
             Devices = new[] { NetPartId.InstructorPc, NetPartId.StudentPc, NetPartId.GuestPc, NetPartId.ClassSwitch, NetPartId.Server },
             Focus = new Vector3(0.1f, 1.1f, 0.6f), Distance = 13.5f,
             FinishedTitle = "The class server is ready",
@@ -533,9 +535,9 @@ namespace CircuitBound.FileSharing
 
         // ---------- Helpers ----------
 
-        private static NetTopic Topic(string title, string text, params NetPartId[] shown)
+        private static NetTopic Topic(string title, string card, string text, params NetPartId[] shown)
         {
-            return new NetTopic { Title = title, Text = text, Shown = shown };
+            return new NetTopic { Title = title, Card = card, Text = text, Shown = shown };
         }
 
         private static NetPartInfo NewPart(NetPartId id, string name, bool hasLabel)

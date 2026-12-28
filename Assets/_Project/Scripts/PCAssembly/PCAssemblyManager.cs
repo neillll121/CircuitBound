@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using CircuitBound.Core;
 using CircuitBound.Quiz;
 using TMPro;
@@ -9,8 +10,10 @@ using UnityEngine.UI;
 namespace CircuitBound.PCAssembly
 {
     // Runs the PC Assembly screen: learn the parts, build the PC step by step, then take it apart.
-    public class PCAssemblyManager : MonoBehaviour
+    public class PCAssemblyManager : CardLesson
     {
+        private const string BuildCard = "Build";
+
         private enum Mode { Parts, Assemble, Disassemble }
 
         [Header("Stage")]
@@ -61,8 +64,10 @@ namespace CircuitBound.PCAssembly
         // Taking the PC apart uses the same steps in reverse.
         private int StepIndex => mode == Mode.Disassemble ? Steps.Length - 1 - index : index;
 
-        // True while the student is assembling or taking apart the PC.
-        public bool IsBuilding => mode != Mode.Parts;
+        // Each AR card is named after its part. The Build card opens the assembly steps.
+        public override string[] Cards => Lessons.Select(id => id.ToString()).Append(BuildCard).ToArray();
+
+        public override string ActivityCard => mode == Mode.Parts ? "" : BuildCard;
 
         private void Start()
         {
@@ -93,10 +98,15 @@ namespace CircuitBound.PCAssembly
             Open(Mode.Parts);
         }
 
-        // Opens the lesson of one part. AR uses this when a card is scanned.
-        public void ShowPart(PartId id)
+        public override void OpenCard(string card)
         {
-            int lesson = System.Array.IndexOf(Lessons, id);
+            if (card == BuildCard)
+            {
+                ShowAssemble();
+                return;
+            }
+
+            int lesson = System.Array.FindIndex(Lessons, id => id.ToString() == card);
             if (lesson < 0) return;
             Open(Mode.Parts);
             index = lesson;

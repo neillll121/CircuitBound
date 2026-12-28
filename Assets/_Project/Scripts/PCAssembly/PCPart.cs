@@ -10,6 +10,7 @@ namespace CircuitBound.PCAssembly
         private static readonly Color HighlightColor = new Color(1f, 0.75f, 0.2f);
 
         private readonly List<Renderer> renderers = new List<Renderer>();
+        private readonly List<Bounds> pieceBounds = new List<Bounds>();
         private readonly List<Collider> colliders = new List<Collider>();
         private readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
 
@@ -50,6 +51,7 @@ namespace CircuitBound.PCAssembly
                 Renderer pieceRenderer = piece.GetComponent<Renderer>();
                 pieceRenderer.sharedMaterial = GetMaterial(shape.Color, baseMaterial);
                 renderers.Add(pieceRenderer);
+                pieceBounds.Add(piece.GetComponent<MeshFilter>().sharedMesh.bounds);
                 colliders.Add(piece.GetComponent<Collider>());
             }
         }
@@ -70,24 +72,16 @@ namespace CircuitBound.PCAssembly
             }
         }
 
-        // The box around this part in the scene. The File Sharing and Network modules use this one.
-        public Bounds GetBounds()
-        {
-            Bounds bounds = renderers[0].bounds;
-            foreach (Renderer item in renderers) bounds.Encapsulate(item.bounds);
-            return bounds;
-        }
-
         // The box around this part, measured inside the given object. It stays correct when that
         // object is moved, turned or resized, which happens in AR.
         public Bounds GetBounds(Transform space)
         {
             Bounds bounds = new Bounds();
             bool started = false;
-            foreach (Renderer item in renderers)
+            for (int i = 0; i < renderers.Count; i++)
             {
-                Matrix4x4 toSpace = space.worldToLocalMatrix * item.transform.localToWorldMatrix;
-                Bounds piece = item.localBounds;
+                Matrix4x4 toSpace = space.worldToLocalMatrix * renderers[i].transform.localToWorldMatrix;
+                Bounds piece = pieceBounds[i];
                 for (int corner = 0; corner < 8; corner++)
                 {
                     Vector3 side = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1);

@@ -1,10 +1,12 @@
 #if UNITY_EDITOR
-using System;
+using System.IO;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
 namespace CircuitBound.PCAssembly
 {
@@ -12,25 +14,23 @@ namespace CircuitBound.PCAssembly
     // checked without a phone. Press the left and right arrow keys to change the card.
     public class ARCardPreview : MonoBehaviour
     {
-        private const string CardFolder = "Assets/_Project/Art/ARCards/";
         private const float CardWidth = 0.12f;
 
-        private static readonly string[] Cards =
-        {
-            "Case", "Motherboard", "Cpu", "Cooler", "Ram", "Ssd", "Hdd", "PowerSupply",
-            "GraphicsCard", "Cables", "Peripherals", ARCardScanner.BuildCard
-        };
-
-        private Action<string> cardScanned;
-        private Action<Vector3, Quaternion, float> placeOnCard;
+        private CardLesson lesson;
+        private ARStageView stage;
+        private string[] cards;
+        private string cardFolder;
         private Material cardMaterial;
         private int index;
         private bool started;
 
-        public void Open(Camera view, TMP_Text hint, Action<string> onScanned, Action<Vector3, Quaternion, float> onPlace)
+        public void Open(Camera view, TMP_Text hint, CardLesson newLesson, ARTrackedImageManager images, ARStageView newStage)
         {
-            cardScanned = onScanned;
-            placeOnCard = onPlace;
+            lesson = newLesson;
+            stage = newStage;
+            cards = lesson.Cards;
+            // The card pictures are in the same folder as the module's card library.
+            cardFolder = Path.GetDirectoryName(AssetDatabase.GetAssetPath((XRReferenceImageLibrary)images.referenceLibrary)).Replace('\\', '/');
             hint.text = "Editor preview: arrow keys change the card";
 
             TrackedPoseDriver driver = view.GetComponent<TrackedPoseDriver>();
@@ -55,19 +55,19 @@ namespace CircuitBound.PCAssembly
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rightArrowKey.wasPressedThisFrame) Change(1);
             if (keyboard != null && keyboard.leftArrowKey.wasPressedThisFrame) Change(-1);
-            placeOnCard(Vector3.zero, Quaternion.identity, CardWidth);
+            stage.PlaceOnCard(Vector3.zero, Quaternion.identity, CardWidth);
         }
 
         private void Change(int step)
         {
-            index = (index + step + Cards.Length) % Cards.Length;
+            index = (index + step + cards.Length) % cards.Length;
             Scan();
         }
 
         private void Scan()
         {
-            cardMaterial.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(CardFolder + Cards[index] + ".png"));
-            cardScanned(Cards[index]);
+            cardMaterial.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(cardFolder + "/" + cards[index] + ".png"));
+            if (lesson.ActivityCard == "") lesson.OpenCard(cards[index]);
         }
 
         private void OnDestroy()

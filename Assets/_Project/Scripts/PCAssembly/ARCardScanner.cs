@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -7,11 +6,9 @@ using UnityEngine.XR.ARSubsystems;
 namespace CircuitBound.PCAssembly
 {
     // Starts the AR camera, looks for the printed cards, and tells the lesson which card was scanned.
-    // Each card is named after its part, like Ram or Motherboard. The Build card opens the assembly steps.
+    // Every module has its own set of cards. See Cards in the module's manager.
     public class ARCardScanner : MonoBehaviour
     {
-        public const string BuildCard = "Build";
-
         [Header("AR")]
         [SerializeField] private ARSession session;
         [SerializeField] private ARCameraManager cameraManager;
@@ -19,7 +16,8 @@ namespace CircuitBound.PCAssembly
         [SerializeField] private Camera arCamera;
 
         [Header("Lesson")]
-        [SerializeField] private PCAssemblyManager lesson;
+        [SerializeField] private CardLesson lesson;
+        [SerializeField] private string moduleName = "PC Assembly";
         [SerializeField] private ARStageView stage;
 
         [Header("Messages")]
@@ -51,7 +49,7 @@ namespace CircuitBound.PCAssembly
             // The Unity Editor has no AR camera, so it shows the cards on a pretend table instead.
             if (session.subsystem == null)
             {
-                gameObject.AddComponent<ARCardPreview>().Open(arCamera, hintText, OnCardScanned, stage.PlaceOnCard);
+                gameObject.AddComponent<ARCardPreview>().Open(arCamera, hintText, lesson, imageManager, stage);
                 enabled = false;
             }
 #endif
@@ -109,7 +107,7 @@ namespace CircuitBound.PCAssembly
                     current = best;
                     candidate = null;
                     stage.LeaveCard();
-                    OnCardScanned(best.referenceImage.name);
+                    if (lesson.ActivityCard == "") lesson.OpenCard(best.referenceImage.name);
                 }
             }
 
@@ -140,17 +138,10 @@ namespace CircuitBound.PCAssembly
             return card != null && card.trackingState == TrackingState.Tracking && card.size.x > 0.01f;
         }
 
-        // Another card must not interrupt a student who is in the middle of assembling.
+        // Another card must not interrupt a student who is in the middle of an activity.
         private bool CanSwitchTo(ARTrackedImage card)
         {
-            return current == null || !lesson.IsBuilding || card.referenceImage.name == BuildCard;
-        }
-
-        private void OnCardScanned(string cardName)
-        {
-            if (lesson.IsBuilding) return;
-            if (cardName == BuildCard) lesson.ShowAssemble();
-            else if (Enum.TryParse(cardName, out PartId id)) lesson.ShowPart(id);
+            return current == null || lesson.ActivityCard == "" || card.referenceImage.name == lesson.ActivityCard;
         }
 
         private void ShowHint()
@@ -158,7 +149,7 @@ namespace CircuitBound.PCAssembly
             if (!HasCameraPermission())
                 hintText.text = "Allow the camera for CircuitBound in the phone's settings.";
             else if (current == null)
-                hintText.text = "Point the camera at an AR card and move slowly";
+                hintText.text = "Point the camera at a " + moduleName + " card";
             else
                 hintText.text = "Drag: rotate  |  Pinch: resize  |  Two fingers: move";
         }

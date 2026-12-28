@@ -39,6 +39,7 @@ namespace CircuitBound.NetworkSim
     {
         public string Title;
         public string Text;
+        public string Card = "";                    // The AR card that opens this page. Empty when it has none.
         public SimPartId[] Shown;
         public SimTag[] Tags = new SimTag[0];
         public string Console = "";                 // Text of the Command Prompt. Empty hides it.
@@ -72,6 +73,7 @@ namespace CircuitBound.NetworkSim
     public class SimActivity
     {
         public Activity Id;
+        public string Card;             // The AR card that opens this activity.
         public SimPartId[] Devices;
         public SimTag[] Tags = new SimTag[0];
         public SimStep[] Steps;
@@ -111,48 +113,48 @@ namespace CircuitBound.NetworkSim
         {
             new SimTopic
             {
-                Title = "What is a network?",
+                Title = "What is a network?", Card = "Network",
                 Text = "A network is a group of devices that are connected so they can share data and resources. The PCs connect to a switch, which passes data inside the room. The router connects the room to other networks, such as the internet.",
                 Shown = WholeRoom,
                 Path = Points(SimPartId.Pc1, SimPartId.Switch, SimPartId.Router, SimPartId.Internet)
             },
             new SimTopic
             {
-                Title = "Network types",
+                Title = "Network types", Card = "NetworkTypes",
                 Text = "<b>PAN:</b> the devices of one person, such as a phone and a headset.\n<b>LAN:</b> one room or building, such as a computer lab.\n<b>MAN:</b> a city.\n<b>WAN:</b> very large areas. The internet is the largest WAN.",
                 Shown = new[] { SimPartId.PanBar, SimPartId.LanBar, SimPartId.ManBar, SimPartId.WanBar }
             },
             new SimTopic
             {
-                Title = "Bus topology",
+                Title = "Bus topology", Card = "BusTopology",
                 Text = "A topology is the way devices are arranged. In a bus, all devices share one main cable. It uses little cable and is cheap, but a break in the main cable can stop the whole network. It is rarely used today.",
                 Shown = new[] { SimPartId.BusModel },
                 Path = new[] { V(-2.4f, 2.4f, 0f), V(-2.4f, 1.4f, 0f), V(2.4f, 1.4f, 0f), V(2.4f, 2.4f, 0f) }
             },
             new SimTopic
             {
-                Title = "Star topology",
+                Title = "Star topology", Card = "StarTopology",
                 Text = "Every device has its own cable to a switch in the center. If one cable breaks, only that device loses its connection. If the switch fails, everything stops. Most computer labs use a star.",
                 Shown = new[] { SimPartId.StarModel },
                 Path = new[] { V(-2f, 2.8f, 0f), V(0f, 1.6f, 0f), V(2f, 0.4f, 0f) }
             },
             new SimTopic
             {
-                Title = "Ring topology",
+                Title = "Ring topology", Card = "RingTopology",
                 Text = "Each device connects to the next one until they form a closed loop. Data passes from device to device. In a simple ring, one broken cable or device can stop the whole network.",
                 Shown = new[] { SimPartId.RingModel },
                 Path = new[] { V(-1.9f, 2.8f, 0f), V(1.9f, 2.8f, 0f), V(1.9f, 0.4f, 0f), V(-1.9f, 0.4f, 0f), V(-1.9f, 2.8f, 0f) }
             },
             new SimTopic
             {
-                Title = "Mesh topology",
+                Title = "Mesh topology", Card = "MeshTopology",
                 Text = "In a full mesh, every device connects to every other device. If one cable breaks, data can take another path. It is very reliable, but it needs many cables and costs more. Four devices need 6 cables, and ten devices need 45.",
                 Shown = new[] { SimPartId.MeshModel },
                 Path = new[] { V(-1.9f, 2.8f, 0f), V(1.9f, 0.4f, 0f), V(1.9f, 2.8f, 0f), V(-1.9f, 0.4f, 0f), V(-1.9f, 2.8f, 0f) }
             },
             new SimTopic
             {
-                Title = "IPv4 address",
+                Title = "IPv4 address", Card = "IpAddress",
                 Text = "An IP address identifies a device on a network. An IPv4 address has 32 bits, written as four numbers from 0 to 255. One part names the network, and the other part names the device, called the host. Here, blue is the network and green is the host.",
                 Shown = Octets, Tags = OctetTags("192", "168", "1", "10")
             },
@@ -164,7 +166,7 @@ namespace CircuitBound.NetworkSim
             },
             new SimTopic
             {
-                Title = "Address classes",
+                Title = "Address classes", Card = "AddressClasses",
                 Text = "The first number shows the class.\n<b>A:</b> 1 to 126, for very large networks.\n<b>B:</b> 128 to 191, for medium networks.\n<b>C:</b> 192 to 223, for small networks.\nD is for multicast and E is for research. 127 is for testing your own PC.",
                 Shown = new[] { SimPartId.ClassA, SimPartId.ClassB, SimPartId.ClassC }
             },
@@ -208,7 +210,7 @@ namespace CircuitBound.NetworkSim
             },
             new SimTopic
             {
-                Title = "Subnetting",
+                Title = "Subnetting", Card = "Subnetting",
                 Text = "Subnetting divides one network into smaller ones. A /24 network has 256 addresses. A /25 splits it into two networks with 128 addresses each. The first address names the network and the last one is for broadcast, so 126 are left for devices.",
                 Shown = new[] { SimPartId.WholeNetwork, SimPartId.FirstHalf, SimPartId.SecondHalf }
             },
@@ -227,7 +229,7 @@ namespace CircuitBound.NetworkSim
             },
             new SimTopic
             {
-                Title = "IPv6 introduction",
+                Title = "IPv6 introduction", Card = "Ipv6",
                 Text = "There are not enough IPv4 addresses for all devices, so IPv6 was made. An IPv6 address has 128 bits, written as eight groups of hexadecimal digits. One set of zero groups can be shortened to two colons, as in 2001:db8:0:1::10.",
                 Shown = new[] { SimPartId.Ipv6Model }
             }
@@ -237,7 +239,7 @@ namespace CircuitBound.NetworkSim
 
         public static readonly SimActivity BuildNetwork = new SimActivity
         {
-            Id = Activity.BuildNetwork,
+            Id = Activity.BuildNetwork, Card = "BuildNetwork",
             Devices = new[] { SimPartId.Pc1, SimPartId.Pc2, SimPartId.Pc3, SimPartId.Switch },
             FinishedTitle = "Your network works",
             FinishedText = "You built a star network, gave out addresses, tested it, and planned two subnets. Next, solve problems that users report.",
@@ -370,7 +372,7 @@ namespace CircuitBound.NetworkSim
 
         public static readonly SimActivity Troubleshoot = new SimActivity
         {
-            Id = Activity.Troubleshoot,
+            Id = Activity.Troubleshoot, Card = "Troubleshoot",
             Devices = new[]
             {
                 SimPartId.Pc1, SimPartId.Pc2, SimPartId.Pc3, SimPartId.Switch, SimPartId.Router, SimPartId.Internet,

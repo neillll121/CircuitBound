@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848409ee8ba454f42a5ddff137688a27, type: 3}
+  m_Name: ARCards
+  m_EditorClassIdentifier: Unity.XR.ARSubsystems::UnityEngine.XR.ARSubsystems.XRReferenceImageLibrary
+  m_GuidLow: 912428274411164068
+  m_GuidHigh: 367441246181989764
+  m_DataStore:
+    m_Storage: []
+  m_Images:
+  - m_SerializedGuid:
+      m_GuidLow: 4695990124067581225
+      m_GuidHigh: 10514900526621838771
+    m_SerializedTextureGuid:
+      m_GuidLow: 10850323210207593681
+      m_GuidHigh: 2017041403335621448
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: AccessLevels
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5031283821074578056
+      m_GuidHigh: 14081250069963108738
+    m_SerializedTextureGuid:
+      m_GuidLow: 12521351523662538744
+      m_GuidHigh: 11148657009987526666
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: ClassServer
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5019876443104106185
+      m_GuidHigh: 13442637704239189929
+    m_SerializedTextureGuid:
+      m_GuidLow: 1356850014063183134
+      m_GuidHigh: 10589528980419100425
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Computer
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4870524592188153005
+      m_GuidHigh: 16590247577488366002
+    m_SerializedTextureGuid:
+      m_GuidLow: 37418202336103882
+      m_GuidHigh: 16603171720442673546
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: FileServer
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5507047510913938533
+      m_GuidHigh: 8157127390649073552
+    m_SerializedTextureGuid:
+      m_GuidLow: 2437667765088384493
+      m_GuidHigh: 3436673127352090761
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: NetworkCable
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4832819131330032336
+      m_GuidHigh: 17769968813021876374
+    m_SerializedTextureGuid:
+      m_GuidLow: 14682961051932927311
+      m_GuidHigh: 1560203882560576987
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: PeerToPeer
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 4781969319133815240
+      m_GuidHigh: 6180647631545509264
+    m_SerializedTextureGuid:
+      m_GuidLow: 2577452772962294067
+      m_GuidHigh: 1266796961066931625
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Policies
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5302811341241569446
+      m_GuidHigh: 1269682017180489108
+    m_SerializedTextureGuid:
+      m_GuidLow: 12485331064955276893
+      m_GuidHigh: 8654869020878822953
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Router
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5385111652083929951
+      m_GuidHigh: 11620890154949898900
+    m_SerializedTextureGuid:
+      m_GuidLow: 15151281606364674130
+      m_GuidHigh: 15126700401826486360
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: SharedFolder
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5415530312922815842
+      m_GuidHigh: 16030619809011672462
+    m_SerializedTextureGuid:
+      m_GuidLow: 1680995014423067945
+      m_GuidHigh: 8818390133984915930
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Switch
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  - m_SerializedGuid:
+      m_GuidLow: 5103019661714435207
+      m_GuidHigh: 11277628139909732998
+    m_SerializedTextureGuid:
+      m_GuidLow: 6342318709884221868
+      m_GuidHigh: 13279785615003082315
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Users
+    m_Texture: {fileID: 0}
+    m_MovingImageType: 0
+  m_MovingImageType: 0

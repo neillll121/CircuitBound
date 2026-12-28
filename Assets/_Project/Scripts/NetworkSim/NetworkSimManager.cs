@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using CircuitBound.Core;
 using CircuitBound.PCAssembly;
 using CircuitBound.Quiz;
@@ -10,10 +11,10 @@ using UnityEngine.UI;
 namespace CircuitBound.NetworkSim
 {
     // Runs the Network Simulation screen: learn the topics, build a small network, then solve network problems.
-    public class NetworkSimManager : MonoBehaviour
+    public class NetworkSimManager : CardLesson
     {
         [Header("Stage")]
-        [SerializeField] private PCStageView stage;
+        [SerializeField] private PCStage stage;
         [SerializeField] private Camera stageCamera;
         [SerializeField] private Material partMaterial;
 
@@ -49,6 +50,7 @@ namespace CircuitBound.NetworkSim
         [SerializeField] private float dropSeconds = 0.8f;
         [SerializeField] private float packetSpeed = 3f;
         [SerializeField] private float labelFontSize = 28f;
+        [SerializeField] private Color labelBackColor = Color.clear;    // AR uses a dark one.
 
         // Space kept free under the body text, for the buttons.
         private const float BodyBottom = 185f;
@@ -56,10 +58,12 @@ namespace CircuitBound.NetworkSim
 
         private readonly Dictionary<SimPartId, PCPart> parts = new Dictionary<SimPartId, PCPart>();
         private readonly Dictionary<SimPartId, SimPartInfo> infos = new Dictionary<SimPartId, SimPartInfo>();
-        private readonly Dictionary<SimPartId, TMP_Text> labels = new Dictionary<SimPartId, TMP_Text>();
+        private readonly Dictionary<SimPartId, StageLabel> labels = new Dictionary<SimPartId, StageLabel>();
         private readonly Dictionary<SimPartId, string> tags = new Dictionary<SimPartId, string>();
 
         private SimActivity activity;       // Empty while the Learn tab is open.
+        private readonly HashSet<int> seenTopics = new HashSet<int>();
+        private Transform root;
         private int index;
         private bool stepDone;
         private bool finished;
@@ -73,6 +77,7 @@ namespace CircuitBound.NetworkSim
         private void Start()
         {
             BuildParts();
+            stage.Attach(root);
             stage.PartTapped += ShowPartName;
             ShowLearn();
         }
@@ -85,17 +90,43 @@ namespace CircuitBound.NetworkSim
         private void LateUpdate()
         {
             // The labels follow their 3D parts on the screen.
-            foreach (KeyValuePair<SimPartId, TMP_Text> item in labels)
+            foreach (KeyValuePair<SimPartId, StageLabel> item in labels)
             {
-                if (!item.Value.gameObject.activeSelf) continue;
+                if (!item.Value.IsShown) continue;
 
-                Bounds bounds = parts[item.Key].GetBounds();
+                Bounds bounds = parts[item.Key].GetBounds(root);
                 Vector3 point = new Vector3(bounds.center.x, bounds.max.y + 0.1f, bounds.center.z);
                 if (infos[item.Key].Label == LabelSide.Below) point = new Vector3(bounds.center.x, bounds.min.y - 0.1f, bounds.min.z);
                 if (infos[item.Key].Label == LabelSide.Left) point = new Vector3(bounds.min.x - 0.25f, bounds.center.y, bounds.min.z);
-                Vector3 screenPoint = stageCamera.WorldToScreenPoint(point);
-                item.Value.transform.position = new Vector3(screenPoint.x, screenPoint.y, 0f);
+                item.Value.Follow(root.TransformPoint(point), stageCamera, stage, root.gameObject.activeInHierarchy);
             }
+        }
+
+        // ---------- AR cards ----------
+
+        public override string[] Cards => NetworkSimLibrary.Topics.Select(topic => topic.Card).Where(card => card != "")
+            .Append(NetworkSimLibrary.BuildNetwork.Card).Append(NetworkSimLibrary.Troubleshoot.Card).ToArray();
+
+        public override string ActivityCard => activity == null ? "" : activity.Card;
+
+        public override void OpenCard(string card)
+        {
+            if (card == NetworkSimLibrary.BuildNetwork.Card)
+            {
+                ShowBuild();
+                return;
+            }
+            if (card == NetworkSimLibrary.Troubleshoot.Card)
+            {
+                ShowTroubleshoot();
+                return;
+            }
+
+            int topic = System.Array.FindIndex(NetworkSimLibrary.Topics, item => item.Card == card);
+            if (topic < 0) return;
+            ShowLearn();
+            index = topic;
+            Refresh();
         }
 
         // ---------- Called by the buttons ----------
@@ -239,8 +270,8 @@ namespace CircuitBound.NetworkSim
             }
             else
             {
-                Bounds bounds = parts[topic.Shown[0]].GetBounds();
-                foreach (SimPartId id in topic.Shown) bounds.Encapsulate(parts[id].GetBounds());
+                Bounds bounds = parts[topic.Shown[0]].GetBounds(root);
+                foreach (SimPartId id in topic.Shown) bounds.Encapsulate(parts[id].GetBounds(root));
                 stage.LookAt(bounds.center, Mathf.Max(3.5f, bounds.extents.magnitude * 3.2f), false);
             }
             if (topic.Path.Length > 0) topicAnimation = StartCoroutine(LoopPacket(topic.Path));
@@ -251,7 +282,9 @@ namespace CircuitBound.NetworkSim
             bodyText.text = topic.Text;
             actionText.text = last ? "Start the activity" : "Next topic";
 
-            if (last) ProgressStore.MarkDone(LearningModule.NetworkSim, Activity.Topics);
+            // AR cards can be scanned in any order, so count the topics that were opened.
+            seenTopics.Add(index);
+            if (seenTopics.Count == NetworkSimLibrary.Topics.Length) ProgressStore.MarkDone(LearningModule.NetworkSim, Activity.Topics);
         }
 
         private void RefreshStep()
@@ -421,12 +454,12 @@ namespace CircuitBound.NetworkSim
         private void SetVisible(SimPartId id, bool visible)
         {
             parts[id].SetVisible(visible);
-            if (!labels.TryGetValue(id, out TMP_Text label)) return;
+            if (!labels.TryGetValue(id, out StageLabel label)) return;
 
-            label.gameObject.SetActive(visible);
+            label.Show(visible);
             string caption = infos[id].Caption;
             bool hasTag = tags.TryGetValue(id, out string tag);
-            label.text = !hasTag ? caption : caption.Length == 0 ? tag : caption + "\n" + tag;
+            label.SetText(!hasTag ? caption : caption.Length == 0 ? tag : caption + "\n" + tag);
         }
 
         private void ShowPartName(PCPart part)
@@ -436,7 +469,7 @@ namespace CircuitBound.NetworkSim
 
         private void BuildParts()
         {
-            Transform root = new GameObject("Network").transform;
+            root = new GameObject("Network").transform;
             foreach (SimPartInfo info in NetworkSimLibrary.CreateParts())
             {
                 PCPart part = new GameObject().AddComponent<PCPart>();
@@ -449,33 +482,13 @@ namespace CircuitBound.NetworkSim
         }
 
         // Copies the part label, so the name tags use the same font.
-        private TMP_Text CreateLabel(SimPartInfo info)
+        private StageLabel CreateLabel(SimPartInfo info)
         {
-            TMP_Text label = Instantiate(partLabel, partLabel.transform.parent);
-            label.name = "Label " + info.Name;
-            label.fontSize = labelFontSize;
-
-            RectTransform rect = label.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(320f, 80f);
-
             // The pivot is the side of the text that touches the 3D part.
-            if (info.Label == LabelSide.Below)
-            {
-                rect.pivot = new Vector2(0.5f, 1f);
-                label.alignment = TextAlignmentOptions.Top;
-            }
-            else if (info.Label == LabelSide.Left)
-            {
-                rect.pivot = new Vector2(1f, 0.5f);
-                label.alignment = TextAlignmentOptions.Right;
-            }
-            else
-            {
-                rect.pivot = new Vector2(0.5f, 0f);
-                label.alignment = TextAlignmentOptions.Bottom;
-            }
-            return label;
+            Vector2 pivot = new Vector2(0.5f, 0f);
+            if (info.Label == LabelSide.Below) pivot = new Vector2(0.5f, 1f);
+            if (info.Label == LabelSide.Left) pivot = new Vector2(1f, 0.5f);
+            return StageLabel.Create(partLabel, labelFontSize, labelBackColor, pivot);
         }
     }
 }
