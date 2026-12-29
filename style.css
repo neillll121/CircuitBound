@@ -79,6 +79,7 @@ figcaption{margin-top:14px;font-size:.95rem}
 .steps li::marker{font-weight:600;color:var(--link)}
 .steps b,.road b{font-weight:600}
 .get{background:var(--tint);border-radius:16px;padding:clamp(22px,3vw,34px)}
+.cardsbtn{border-color:var(--link);color:var(--link)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:400;color:var(--soft);width:38%}

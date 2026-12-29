@@ -2,7 +2,7 @@
 {
   const ready = APK.url !== "";
   for (const a of document.querySelectorAll("[data-apk]")) {
-    if (ready) a.href = APK.url;
+    if (ready) { a.href = APK.url; a.setAttribute("download", ""); }
     else a.textContent = a.id === "dl" ? "Download coming soon" : "How to install";
   }
   const dl = document.getElementById("dl");
@@ -12,7 +12,7 @@
     dl.style.cssText = "opacity:.6;cursor:default";
   }
   const note = ready
-    ? `Version ${APK.version}, ${APK.size}. For Android 8.0 or newer.`
+    ? `Version ${APK.version}, ${APK.size}. Phone testing is just starting, so tell the team if something looks wrong.`
     : "The first public version is being prepared. It will be for Android 8.0 or newer.";
   for (const p of document.querySelectorAll("[data-apk-note]")) p.textContent = note;
   document.getElementById("ver").textContent = ready ? APK.version : "Coming soon";
